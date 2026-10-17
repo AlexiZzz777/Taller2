@@ -1,9 +1,23 @@
 package taller2;
 
 public class Participante {
-    public String nombre;
+    private String nombre;
 
     public Participante(String nombre) {
-        this.nombre = nombre;
+        setNombre(nombre);
+    }
+
+    public String getNombre() { 
+        return nombre; 
+    }
+
+    public void setNombre(String nombre) {
+        if (nombre == null) {
+            throw new IllegalArgumentException("El nombre no puede estar vacio.");
+        }
+        if (nombre.trim().isEmpty()) {
+            throw new IllegalArgumentException("El nombre no puede estar vacio.");
+        }
+        this.nombre = nombre.trim();
     }
 }
