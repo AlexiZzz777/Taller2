@@ -34,6 +34,6 @@ Las tres clases Java pertenecen al paquete `taller2`.
 5. Colocar `Participantes.txt` y `Consumido.txt` en la carpeta principal del proyecto (directorio de trabajo).
 6. Ejecutar `Main.java` como aplicación Java.
 
-##Integrantes
+## Integrantes
 -Diego Cortes - 22.376.295-6 - ICCI
 -Juan Castillo - 22307571-1 - ICCI
