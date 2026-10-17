@@ -35,5 +35,5 @@ Las tres clases Java pertenecen al paquete `taller2`.
 6. Ejecutar `Main.java` como aplicación Java.
 
 ## Integrantes
--Diego Cortes - 22.376.295-6 - ICCI
--Juan Castillo - 22307571-1 - ICCI
+- Diego Cortes - 22.376.295-6 - ICCI
+- Juan Castillo - 22307571-1 - ICCI
