@@ -1,18 +1,17 @@
 package taller2;
 
+import java.util.Scanner;
 import java.io.File;
 import java.io.FileWriter;
 import java.io.BufferedWriter;
 import java.io.IOException;
-import java.util.Scanner;
 
 public class Main {
-    private static final int MAX = 200;
-    //listas manuelaes
-    private static Consumo[] consumos = new Consumo[MAX];
-    private static int cantConsumos = 0;
-    private static Participante[] participantes = new Participante[MAX];
-    private static int cantParticipantes = 0;
+    //listas manuales
+    static Consumo[] consumos = new Consumo[200];
+    static int cantConsumos = 0;
+    static Participante[] participantes = new Participante[200];
+    static int cantParticipantes = 0;
 
     public static void main(String[] args) {
         //funciones para menu y lectura de archivos
@@ -21,64 +20,8 @@ public class Main {
         menuPrincipal(sc);
     }
 
-    private static int leerOpcion(Scanner sc, int minimo, int maximo) {
-        while (true) {
-            System.out.print("Opcion: ");
-            String texto = sc.nextLine().trim();
-            try {
-                int numero = Integer.parseInt(texto);
-                if (numero >= minimo && numero <= maximo) return numero;
-            } catch (NumberFormatException e) {
-            }
-            System.out.println("Error: ingrese un numero entre " + minimo + " y " + maximo + ".");
-        }
-    }
-
-    private static double leerPositivo(Scanner sc, String pregunta) {
-        while (true) {
-            System.out.print(pregunta);
-            String texto = sc.nextLine().trim();
-            try {
-                double valor = Double.parseDouble(texto);
-                if (valor > 0 && !Double.isNaN(valor) && !Double.isInfinite(valor)) return valor;
-            } catch (NumberFormatException e) {
-            }
-            System.out.println("Error: ingrese un numero mayor que cero.");
-        }
-    }
-
-    private static String leerFecha(Scanner sc) {
-        while (true) {
-            System.out.print("Fecha (AAAA-MM-DD): ");
-            String fecha = sc.nextLine().trim();
-            if (Consumo.fechaValida(fecha)) return fecha;
-            System.out.println("Error: fecha invalida.");
-        }
-    }
-
-    private static String elegirParticipante(Scanner sc) {
-        if (cantParticipantes == 0) {
-            System.out.println("No existen participantes registrados.");
-            return null;
-        }
-        System.out.println("Consumidores disponibles:");
-        for (int i = 0; i < cantParticipantes; i++) {
-            System.out.println((i + 1) + ". " + participantes[i].getNombre());
-        }
-        System.out.println("0. Cancelar");
-        int opcion = leerOpcion(sc, 0, cantParticipantes);
-        return opcion == 0 ? null : participantes[opcion - 1].getNombre();
-    }
-
-    private static boolean existeParticipante(String nombre) {
-        for (int i = 0; i < cantParticipantes; i++) {
-            if (participantes[i].getNombre().equalsIgnoreCase(nombre)) return true;
-        }
-        return false;
-    }
-
-    private static void menuPrincipal(Scanner sc) { //menu principal
-        int op;
+    public static void menuPrincipal(Scanner sc) { //menu principal
+        boolean salir = false;
         do {
             System.out.println("\nMenu La Fonda del Papu");
             System.out.println("Consumos: " + cantConsumos + " | Participantes: " + cantParticipantes);
@@ -86,100 +29,170 @@ public class Main {
             System.out.println("2. Actualizar registros");
             System.out.println("3. Calcular metricas");
             System.out.println("4. Salir");
-            op = leerOpcion(sc, 1, 4);
-            if (op == 1) verRegistros(sc);
-            else if (op == 2) actualizarRegistros(sc);
-            else if (op == 3) calcularMetricas(sc);
-        } while (op != 4);
-        System.out.println("Hasta luego...");
+            System.out.print("Opcion: ");
+            int op = -1;
+            try {
+                op = Integer.parseInt(sc.nextLine().trim());
+            } catch (NumberFormatException e) { }
+            switch (op) {
+                case 1: 
+                    verRegistros(sc); 
+                    break;
+                case 2: 
+                    actualizarRegistros(sc); 
+                    break;
+                case 3: 
+                    calcularMetricas(sc); 
+                    break;
+                case 4: 
+                    salir = true; 
+                    System.out.println("Saliendo..."); 
+                    break;
+                default: 
+                    System.out.println("Opcion invalida.");
+            }
+        } while (!salir);
     }
 
-    private static void verRegistros(Scanner sc) { //registros
-        int op;
+    public static void verRegistros(Scanner sc) { //registros
+        boolean volver = false;
         do {
             System.out.println("\nVer Registros");
             System.out.println("1. Choripanes");
             System.out.println("2. Terremotos");
             System.out.println("3. Volver");
-            op = leerOpcion(sc, 1, 3);
-            if (op == 1) mostrarConsumos("Choripan");
-            else if (op == 2) mostrarConsumos("Terremoto");
-        } while (op != 3);
+            System.out.print("Opcion: ");
+            int op = -1;
+            try {
+                op = Integer.parseInt(sc.nextLine().trim());
+            } catch (NumberFormatException e) { }
+            switch (op) {
+                case 1: 
+                    mostrarConsumos("Choripan"); 
+                    break;
+                case 2: 
+                    mostrarConsumos("Terremoto"); 
+                    break;
+                case 3: 
+                    volver = true; 
+                    break;
+                default: 
+                    System.out.println("Opcion invalida.");
+            }
+        } while (!volver);
     }
-
-    private static void mostrarConsumos(String tipo) {
+//ver el consumo general
+    public static void mostrarConsumos(String tipo) {
         int cantidad = 0;
         double litrosTotales = 0;
-        System.out.println("\n" + tipo + "es:");
+        System.out.println("\n" + tipo + ":");
         for (int i = 0; i < cantConsumos; i++) {
             Consumo c = consumos[i];
             if (c.getTipo().equals(tipo)) {
                 cantidad++;
-                System.out.print("#" + (i + 1) + " | " + c.getConsumidor() + " | ");
                 if (tipo.equals("Choripan")) {
-                    System.out.print(c.getLargo() + " cm x " + c.getAncho() + " cm | ");
+                    System.out.println((i + 1) + ". " + c.getConsumidor() + " " + c.getLargo() + " cm x " + c.getAncho() + " cm " + c.getFecha() + " " + c.calcularKCal() + " kcal");
                 } else {
-                    System.out.print(c.getLitros() + " L | ");
                     litrosTotales += c.getLitros();
+                    System.out.println((i + 1) + ". " + c.getConsumidor() + " " + c.getLitros() + " L " + c.getFecha() + " " + c.calcularKCal() + " kcal");
                 }
-                System.out.printf("%s | %.2f kcal%n", c.getFecha(), c.calcularKCal());
             }
         }
-        System.out.println("Total de registros: " + cantidad);
-        if (tipo.equals("Terremoto")) System.out.printf("Litros totales: %.2f L%n", litrosTotales);
+        System.out.println("Total: " + cantidad);
+        if (tipo.equals("Terremoto")) System.out.println("Litros: " + litrosTotales);
     }
 
-    //actualiza registros
-    private static void actualizarRegistros(Scanner sc) {
-        int op;
+    public static void actualizarRegistros(Scanner sc) { //actualiza registros
+        boolean volver = false;
         do {
             System.out.println("\nActualizar Registros");
             System.out.println("1. Agregar");
             System.out.println("2. Editar");
             System.out.println("3. Eliminar");
             System.out.println("4. Volver");
-            op = leerOpcion(sc, 1, 4);
-            if (op == 1) agregarConsumo(sc);
-            else if (op == 2) editarConsumo(sc);
-            else if (op == 3) eliminarConsumo(sc);
-        } while (op != 4);
+            System.out.print("Opcion: ");
+            int op = -1;
+            try {
+                op = Integer.parseInt(sc.nextLine().trim());
+            } catch (NumberFormatException e) { }
+            switch (op) {
+                case 1: 
+                    agregarConsumo(sc); 
+                    break;
+                case 2: 
+                    editarConsumo(sc); 
+                    break;
+                case 3:     
+                    eliminarConsumo(sc);
+                    break;
+                case 4: 
+                    volver = true; 
+                    break;
+                default: 
+                    System.out.println("Opcion invalida.");
+            }
+        } while (!volver);
     }
 
-    private static void agregarConsumo(Scanner sc) {
-        if (cantConsumos >= MAX) {
-            System.out.println("Error: capacidad maxima de 200 registros.");
+    public static void agregarConsumo(Scanner sc) {
+        if (cantConsumos == 200) {
+            System.out.println("No queda espacio para agregar consumos.");
             return;
         }
-        System.out.println("1. Choripan\n2. Terremoto\n3. Cancelar");
-        int tipo = leerOpcion(sc, 1, 3);
-        if (tipo == 3) return;
-        String nombre = elegirParticipante(sc);
-        if (nombre == null) return;
-        double valor1;
-        double valor2 = 0;
-        if (tipo == 1) {
-            valor1 = leerPositivo(sc, "Largo (cm): ");
-            valor2 = leerPositivo(sc, "Ancho (cm): ");
-        } else {
-            valor1 = leerPositivo(sc, "Litros: ");
+        System.out.println("1. Choripan");
+        System.out.println("2. Terremoto");
+        System.out.println("3. Cancelar");
+        System.out.print("Opcion: ");
+
+        String tipo = sc.nextLine().trim();
+
+        if (tipo.equals("3")) return;
+
+        System.out.print("Consumidor: ");
+        String nombre = sc.nextLine().trim();
+        System.out.print("Fecha (AAAA-MM-DD): ");
+        String fecha = sc.nextLine().trim();
+        try {
+            if (tipo.equals("1")) {
+                System.out.print("Largo: ");
+                double largo = Double.parseDouble(sc.nextLine().trim());
+                System.out.print("Ancho: ");
+                double ancho = Double.parseDouble(sc.nextLine().trim());
+                consumos[cantConsumos] = new Consumo("Choripan", nombre, fecha, largo, ancho);
+            } else {
+                System.out.print("Litros: ");
+                double litros = Double.parseDouble(sc.nextLine().trim());
+                consumos[cantConsumos] = new Consumo("Terremoto", nombre, fecha, litros, 0);
+            }
+            cantConsumos++;
+            guardarConsumos();
+            System.out.println("Agregado.");
+        } catch (IllegalArgumentException e) {
+            System.out.println("Datos invalidos. No se agrego el registro.");
         }
-        String fecha = leerFecha(sc);
-        consumos[cantConsumos] = new Consumo(tipo == 1 ? "Choripan" : "Terremoto", nombre, fecha, valor1, valor2);
-        cantConsumos++;
-        guardarConsumos();
-        System.out.println("Registro agregado.");
     }
 
-    private static int seleccionarConsumo(Scanner sc) {
+    public static int seleccionarConsumo(Scanner sc) {
         if (cantConsumos == 0) {
             System.out.println("No hay registros.");
             return -1;
         }
-        System.out.println("1. Choripanes\n2. Terremotos\n3. Cancelar");
-        int tipo = leerOpcion(sc, 1, 3);
-        if (tipo == 3) return -1;
-        String buscado = tipo == 1 ? "Choripan" : "Terremoto";
-        int[] indices = new int[MAX];
+        System.out.println("1. Choripan");
+        System.out.println("2. Terremoto");
+        System.out.println("3. Cancelar");
+        System.out.print("Opcion: ");
+        String tipo = sc.nextLine().trim();
+        if (tipo.equals("3")) return -1;
+        String buscado;
+
+        if (tipo.equals("1")) buscado = "Choripan";
+        else if (tipo.equals("2")) buscado = "Terremoto";
+
+        else {
+            System.out.println("Opcion invalida.");
+            return -1;
+        }
+        int[] indices = new int[200];
         int total = 0;
         for (int i = 0; i < cantConsumos; i++) {
             if (consumos[i].getTipo().equals(buscado)) {
@@ -189,68 +202,57 @@ public class Main {
             }
         }
         if (total == 0) {
-            System.out.println("No hay registros de ese tipo.");
+            System.out.println("No hay consumos de ese tipo.");
             return -1;
         }
-        System.out.println("0. Cancelar");
-        int opcion = leerOpcion(sc, 0, total);
-        return opcion == 0 ? -1 : indices[opcion - 1];
+        System.out.print("Numero (0 para cancelar): ");
+        try {
+            int numero = Integer.parseInt(sc.nextLine().trim());
+            if (numero == 0) return -1;
+            if (numero >= 1 && numero <= total) return indices[numero - 1];
+        } catch (NumberFormatException e) { 
+
+        }
+        System.out.println("Numero invalido.");
+        return -1;
     }
 
-    private static void editarConsumo(Scanner sc) {
+    public static void editarConsumo(Scanner sc) {//editar el arch de consumo
         int index = seleccionarConsumo(sc);
         if (index == -1) return;
         Consumo c = consumos[index];
-        System.out.println("Actual: " + c.aLineaArchivo());
-        System.out.println("Deje el campo vacio para conservar su valor.");
-        System.out.print("Nuevo consumidor [" + c.getConsumidor() + "]: ");
-        String nuevo = sc.nextLine().trim();
-        if (!nuevo.isEmpty()) {
-            if (existeParticipante(nuevo)) {
-                for (int i = 0; i < cantParticipantes; i++) {
-                    if (participantes[i].getNombre().equalsIgnoreCase(nuevo)) {
-                        c.setConsumidor(participantes[i].getNombre());
-                        break;
-                    }
-                }
-            } else {
-                System.out.println("Participante no existente; se conserva el anterior.");
-            }
-        }
-        System.out.print("Nueva fecha [" + c.getFecha() + "]: ");
+        System.out.println("Deje vacio para no cambiar el dato.");
+        System.out.print("Nuevo consumidor: ");
+        String nombre = sc.nextLine().trim();
+        System.out.print("Nueva fecha: ");
         String fecha = sc.nextLine().trim();
-        if (!fecha.isEmpty()) {
-            if (Consumo.fechaValida(fecha)) c.setFecha(fecha);
-            else System.out.println("Fecha invalida; se conserva la anterior.");
-        }
-        if (c.getTipo().equals("Choripan")) {
-            c.setLargo(leerPositivoOpcional(sc, "Nuevo largo [" + c.getLargo() + "]: ", c.getLargo()));
-            c.setAncho(leerPositivoOpcional(sc, "Nuevo ancho [" + c.getAncho() + "]: ", c.getAncho()));
-        } else {
-            c.setLitros(leerPositivoOpcional(sc, "Nuevos litros [" + c.getLitros() + "]: ", c.getLitros()));
-        }
-        guardarConsumos();
-        System.out.println("Registro actualizado.");
-    }
+        try {
+            if (!nombre.isEmpty()) c.setConsumidor(nombre);
+            if (!fecha.isEmpty()) c.setFecha(fecha);
 
-    private static double leerPositivoOpcional(Scanner sc, String pregunta, double anterior) {
-        while (true) {
-            System.out.print(pregunta);
-            String texto = sc.nextLine().trim();
-            if (texto.isEmpty()) return anterior;
-            try {
-                double valor = Double.parseDouble(texto);
-                if (valor > 0 && !Double.isNaN(valor) && !Double.isInfinite(valor)) return valor;
-            } catch (NumberFormatException e) { }
-            System.out.println("Error: ingrese un numero mayor que cero, o ENTER para conservar.");
+            if (c.getTipo().equals("Choripan")) {
+                System.out.print("Nuevo largo: ");
+                String largo = sc.nextLine().trim();
+                if (!largo.isEmpty()) c.setLargo(Double.parseDouble(largo));
+                System.out.print("Nuevo ancho: ");
+                String ancho = sc.nextLine().trim();
+                if (!ancho.isEmpty()) c.setAncho(Double.parseDouble(ancho));
+            } else {
+                System.out.print("Nuevos litros: ");
+                String litros = sc.nextLine().trim();
+                if (!litros.isEmpty()) c.setLitros(Double.parseDouble(litros));
+            }
+            guardarConsumos();
+            System.out.println("Actualizado.");
+        } catch (IllegalArgumentException e) {
+            System.out.println("Dato invalido.");
         }
     }
 
-    private static void eliminarConsumo(Scanner sc) {
+    public static void eliminarConsumo(Scanner sc) {
         int index = seleccionarConsumo(sc);
         if (index == -1) return;
-        System.out.println("Eliminar: " + consumos[index].aLineaArchivo());
-        System.out.print("Confirma (s/n): ");
+        System.out.print("Confirma eliminar (s/n): ");
         if (!sc.nextLine().trim().equalsIgnoreCase("s")) return;
         for (int i = index; i < cantConsumos - 1; i++) {
             consumos[i] = consumos[i + 1];
@@ -258,11 +260,11 @@ public class Main {
         consumos[cantConsumos - 1] = null;
         cantConsumos--;
         guardarConsumos();
-        System.out.println("Registro eliminado.");
+        System.out.println("Eliminado.");
     }
 
-    private static void calcularMetricas(Scanner sc) {
-        int op;
+    public static void calcularMetricas(Scanner sc) {//metricas
+        boolean volver = false;
         do {
             System.out.println("\nMetricas");
             System.out.println("1. Choripanes totales");
@@ -272,76 +274,99 @@ public class Main {
             System.out.println("5. KCal por usuario");
             System.out.println("6. Dias ebrio por usuario");
             System.out.println("7. Volver");
-            op = leerOpcion(sc, 1, 7);
-            if (op == 1) {
-                mostrarTotalPorTipo("Choripan");
-            } else if (op == 2) {
-                mostrarTotalPorTipo("Terremoto");
-            } else if (op >= 3 && op <= 6) {
-                mostrarMetricasPorUsuario(op);
+            System.out.print("Opcion: ");
+            int op = -1;
+            try {
+                op = Integer.parseInt(sc.nextLine().trim());
+            } catch (NumberFormatException e) { }
+            switch (op) {
+                case 1: 
+                    mostrarTotalPorTipo("Choripan"); 
+                    break;
+                case 2: 
+                    mostrarTotalPorTipo("Terremoto"); 
+                    break;
+                case 3: 
+                    mostrarMetricasPorUsuario(3); 
+                    break;
+                case 4: 
+                    mostrarMetricasPorUsuario(4); 
+                    break;
+                case 5: 
+                    mostrarMetricasPorUsuario(5); 
+                    break;
+                case 6: 
+                    mostrarMetricasPorUsuario(6); 
+                    break;
+                case 7: 
+                    volver = true; 
+                    break;
+                default: 
+                    System.out.println("Opcion invalida.");
             }
-
-        } while (op != 7);
+        } while (!volver);
     }
 
-    private static void mostrarTotalPorTipo(String tipo) {
-        int total = 0;
+    public static void mostrarTotalPorTipo(String tipo) {
+        int cantidad = 0;
         double litros = 0;
         for (int i = 0; i < cantConsumos; i++) {
             if (consumos[i].getTipo().equals(tipo)) {
-                total++;
+                cantidad++;
                 if (tipo.equals("Terremoto")) litros += consumos[i].getLitros();
             }
         }
-        System.out.println("Total de " + tipo + ": " + total);
-        if (tipo.equals("Terremoto")) System.out.printf("Litros totales: %.2f%n", litros);
+        System.out.println("Total de " + tipo + ": " + cantidad);
+        if (tipo.equals("Terremoto")) System.out.println("Litros: " + litros);
     }
 
-    private static void mostrarMetricasPorUsuario(int metrica) {
+    public static void mostrarMetricasPorUsuario(int opcion) {
         for (int p = 0; p < cantParticipantes; p++) {
             String nombre = participantes[p].getNombre();
-            int choripanes = 0, terremotos = 0;
-            double litros = 0, kcalChoripan = 0, kcalTerremoto = 0;
+            int choripanes = 0;
+            int terremotos = 0;
+            double litros = 0;
+            double kcalChori = 0;
+            double kcalTerre = 0;
             for (int i = 0; i < cantConsumos; i++) {
                 Consumo c = consumos[i];
-                if (!c.getConsumidor().equalsIgnoreCase(nombre)) continue;
-                if (c.getTipo().equals("Choripan")) {
-                    choripanes++;
-                    kcalChoripan += c.calcularKCal();
-                } else {
-                    terremotos++;
-                    litros += c.getLitros();
-                    kcalTerremoto += c.calcularKCal();
+                if (c.getConsumidor().equalsIgnoreCase(nombre)) {
+                    if (c.getTipo().equals("Choripan")) {
+                        choripanes++;
+                        kcalChori += c.calcularKCal();
+                    } else {
+                        terremotos++;
+                        litros += c.getLitros();
+                        kcalTerre += c.calcularKCal();
+                    }
                 }
             }
-            if (metrica == 3) System.out.println(nombre + ": " + choripanes + " choripanes");
-            else if (metrica == 4) System.out.printf("%s: %d terremotos, %.2f litros%n", nombre, terremotos, litros);
-            else if (metrica == 5) System.out.printf("%s: %.2f (choripan) + %.2f (terremoto) = %.2f kcal%n", nombre, kcalChoripan, kcalTerremoto, kcalChoripan + kcalTerremoto);
-            else {
+            if (opcion == 3) {
+                System.out.println(nombre + ": " + choripanes + " choripanes");
+            }if (opcion == 4) {
+                System.out.println(nombre + ": " + terremotos + " terremotos, " + litros + " litros");
+            }if (opcion == 5){
+                System.out.println(nombre + ": " + (kcalChori + kcalTerre) + " kcal");
+            }if (opcion == 6) {
                 int dias = 0;
                 for (int i = 0; i < cantConsumos; i++) {
-                    Consumo actual = consumos[i];
-                    if (!actual.getTipo().equals("Terremoto")) continue;
-                    if (!actual.getConsumidor().equalsIgnoreCase(nombre)) continue;
-                    boolean contado = false;
-                    for (int j = 0; j < i; j++) {
-                        Consumo anterior = consumos[j];
-                        if (anterior.getTipo().equals("Terremoto") && anterior.getConsumidor().equalsIgnoreCase(nombre) && anterior.getFecha().equals(actual.getFecha())) {
-                            contado = true;
-                            break;
+                    Consumo c = consumos[i];
+                    if (c.getTipo().equals("Terremoto") && c.getConsumidor().equalsIgnoreCase(nombre)) {
+                        boolean repetida = false;
+                        for (int j = 0; j < i; j++) {
+                            if (consumos[j].getTipo().equals("Terremoto") && consumos[j].getConsumidor().equalsIgnoreCase(nombre)) {
+                                repetida = true;
+                            }
                         }
-                    }
-                    if (contado) continue;
-                    double totalDia = 0;
-                    for (int j = i; j < cantConsumos; j++) {
-                        Consumo otro = consumos[j];
-                        if (otro.getTipo().equals("Terremoto") && otro.getConsumidor().equalsIgnoreCase(nombre) && otro.getFecha().equals(actual.getFecha())) {
-                            totalDia += otro.getLitros();
+                        if (!repetida) {
+                            double totalDia = 0;
+                            for (int j = i; j < cantConsumos; j++) {
+                                if (consumos[j].getTipo().equals("Terremoto") && consumos[j].getConsumidor().equalsIgnoreCase(nombre)) {
+                                    totalDia += consumos[j].getLitros();
+                                }
+                            }
+                            if (totalDia >= 2) dias++;
                         }
-                    }
-                    if (totalDia >= 2.0) {
-                        dias++;
-                        System.out.printf("  %s: %s (%.2f L)%n", nombre, actual.getFecha(), totalDia);
                     }
                 }
                 System.out.println(nombre + ": " + dias + " dias ebrio");
@@ -349,62 +374,57 @@ public class Main {
         }
     }
 
-    private static void cargarArchivos() {
+    public static void cargarArchivos() {//abrir archivos y cargarlos 
         try {
             Scanner archP = new Scanner(new File("Participantes.txt"));
-            while (archP.hasNextLine() && cantParticipantes < MAX) {
+            while (archP.hasNextLine() && cantParticipantes < 200) {
                 String nombre = archP.nextLine().trim();
-                if (!nombre.isEmpty() && !existeParticipante(nombre)) {
-                    participantes[cantParticipantes++] = new Participante(nombre);
+                if (!nombre.isEmpty()) {
+                    participantes[cantParticipantes] = new Participante(nombre);
+                    cantParticipantes++;
                 }
             }
             archP.close();
         } catch (IOException e) {
-            System.out.println("Advertencia: no se pudo abrir Participantes.txt: " + e.getMessage());
+            System.out.println("No se encontro Participantes.txt");
         }
-
         try {
             Scanner archC = new Scanner(new File("Consumido.txt"));
-            while (archC.hasNextLine() && cantConsumos < MAX) {
+            while (archC.hasNextLine() && cantConsumos < 200) {
                 String linea = archC.nextLine().trim();
-                if (linea.isEmpty()) continue;
-                String[] p = linea.split(";", -1);
+                String[] datos = linea.split(";");
                 try {
-                    Consumo nuevo = null;
-                    if (p.length == 5 && p[0].equalsIgnoreCase("Choripan")) {
-                        nuevo = new Consumo(p[0], p[1], p[4], Double.parseDouble(p[2]), Double.parseDouble(p[3]));
-                    } else if (p.length == 4 && p[0].equalsIgnoreCase("Terremoto")) {
-                        nuevo = new Consumo(p[0], p[1], p[3], Double.parseDouble(p[2]), 0);
-                    }
-                    if (nuevo != null) {
-                        if (!existeParticipante(nuevo.getConsumidor())) {
-                            System.out.println("Se omite registro con participante desconocido: " + linea);
-                        } else {
-                            consumos[cantConsumos++] = nuevo;
+                    if (datos.length == 5) {
+                        if (datos[0].equals("Choripan")) {
+                            consumos[cantConsumos] = new Consumo(datos[0], datos[1], datos[4], Double.parseDouble(datos[2]), Double.parseDouble(datos[3]));
+                            cantConsumos++;
                         }
-                    } else {
-                        System.out.println("Se omite linea mal formada: " + linea);
+                    } else if (datos.length == 4) {
+                        if (datos[0].equals("Terremoto")) {
+                            consumos[cantConsumos] = new Consumo(datos[0], datos[1], datos[3], Double.parseDouble(datos[2]), 0);
+                            cantConsumos++;
+                        }
                     }
                 } catch (IllegalArgumentException e) {
-                    System.out.println("Se omite linea invalida: " + linea);
+                    System.out.println("Registro invalido, se omite.");
                 }
             }
             archC.close();
         } catch (IOException e) {
-            System.out.println("Advertencia: no se pudo abrir Consumido.txt: " + e.getMessage());
+            System.out.println("No se encontro Consumido.txt");
         }
     }
 
-    private static void guardarConsumos() {
+    public static void guardarConsumos() {//actuliza el archivo con los datos agregados 
         try {
-            BufferedWriter escritor = new BufferedWriter(new FileWriter("Consumido.txt"));
+            BufferedWriter bw = new BufferedWriter(new FileWriter("Consumido.txt"));
             for (int i = 0; i < cantConsumos; i++) {
-                escritor.write(consumos[i].aLineaArchivo());
-                escritor.newLine();
+                bw.write(consumos[i].aLineaArchivo());
+                bw.newLine();
             }
-            escritor.close();
+            bw.close();
         } catch (IOException e) {
-            System.out.println("Error al guardar Consumido.txt: " + e.getMessage());
+            System.out.println("Error al guardar Consumido.txt");
         }
     }
 }
