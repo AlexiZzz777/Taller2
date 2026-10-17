@@ -1,5 +1,8 @@
 package taller2;
 
+//Diego Cortes - 22.376.295-6 - ICCI
+//juan castillo -22.307.571-1 - ICCi
+
 import java.util.Scanner;
 import java.io.File;
 import java.io.FileWriter;
